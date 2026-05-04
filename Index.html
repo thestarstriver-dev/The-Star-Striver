@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Inner Pages — A Student's Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F2E9;
+    --ink: #1A1611;
+    --terra: #B85C38;
+    --sage: #6B8F71;
+    --dust: #C4B9A8;
+    --warm-mid: #8B7B6B;
+    --paper: #EDE6D6;
+    --paper-dark: #DDD3C0;
+    --highlight: #E8C99A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 19px;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    background: var(--cream);
+    border-bottom: 1px solid var(--paper-dark);
+    transition: box-shadow 0.3s;
+  }
+  nav.scrolled { box-shadow: 0 2px 24px rgba(26,22,17,0.08); }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--terra); }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--terra); }
+
+  .nav-write-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .nav-write-btn:hover { background: var(--terra); }
+
+  /* ---- PAGE SYSTEM ---- */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ---- HOME PAGE ---- */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 64px;
+  }
+
+  .hero-left {
+    padding: 80px 60px 80px 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--terra);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--terra);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 6vw, 80px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--terra);
+  }
+
+  .hero-sub {
+    font-size: 19px;
+    color: var(--warm-mid);
+    max-width: 400px;
+    line-height: 1.65;
+    margin-bottom: 48px;
+    font-weight: 300;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .btn-primary {
+    background: var(--terra);
+    color: var(--cream);
+    border: none;
+    padding: 14px 32px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { background: var(--ink); transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--warm-mid);
+    border: 1px solid var(--dust);
+    padding: 13px 28px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+
+  .hero-right {
+    background: var(--paper);
+    padding: 80px 72px 80px 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-right::before {
+    content: '"';
+    position: absolute;
+    top: -20px;
+    right: 40px;
+    font-family: 'Playfair Display', serif;
+    font-size: 320px;
+    color: var(--paper-dark);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .featured-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-bottom: 20px;
+  }
+
+  .featured-tag {
+    display: inline-block;
+    background: var(--terra);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    margin-bottom: 16px;
+  }
+
+  .featured-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .featured-title:hover { color: var(--terra); }
+
+  .featured-excerpt {
+    color: var(--warm-mid);
+    font-size: 17px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    font-weight: 300;
+  }
+
+  .featured-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--warm-mid);
+    letter-spacing: 0.06em;
+  }
+  .featured-meta::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--dust);
+  }
+
+  /* CATEGORIES STRIP */
+  .categories-strip {
+    padding: 0 72px;
+    border-bottom: 1px solid var(--paper-dark);
+    display: flex;
+    gap: 0;
+  }
+
+  .cat-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 16px 24px;
+    color: var(--warm-mid);
+    border-right: 1px solid var(--paper-dark);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .cat-pill:first-child { border-left: 1px solid var(--paper-dark); }
+  .cat-pill:hover, .cat-pill.active {
+    color: var(--terra);
+    border-bottom-color: var(--terra);
+    background: var(--paper);
+  }
+
+  /* POSTS GRID */
+  .posts-section {
+    padding: 72px 72px 96px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 48px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 500;
+    font-style: italic;
+  }
+
+  .see-all {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--terra);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: none;
+    border: none;
+  }
+
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--paper-dark);
+    border: 1px solid var(--paper-dark);
+  }
+
+  .post-card {
+    background: var(--cream);
+    padding: 36px 32px;
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+  }
+  .post-card:hover { background: var(--paper); }
+  .post-card:hover .post-card-title { color: var(--terra); }
+
+  .post-card-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--dust);
+    letter-spacing: 0.1em;
+    margin-bottom: 24px;
+  }
+
+  .post-card-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--terra);
+    border: 1px solid var(--terra);
+    padding: 3px 8px;
+    margin-bottom: 14px;
+  }
+
+  .post-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-bottom: 14px;
+    transition: color 0.2s;
+  }
+
+  .post-card-excerpt {
+    font-size: 16px;
+    color: var(--warm-mid);
+    line-height: 1.65;
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+
+  .post-card-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--dust);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* QUOTE BANNER */
+  .quote-banner {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 80px 120px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .quote-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at center, rgba(184,92,56,0.15) 0%, transparent 70%);
+  }
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 3vw, 40px);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.5;
+    max-width: 760px;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .quote-author {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--terra);
+  }
+
+  /* ---- ARTICLE PAGE ---- */
+  .article-page {
+    padding-top: 64px;
+    min-height: 100vh;
+  }
+
+  .article-hero {
+    background: var(--paper);
+    padding: 80px 120px 72px;
+    border-bottom: 1px solid var(--paper-dark);
+  }
+
+  .article-back {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    cursor: pointer;
+    border: none;
+    background: none;
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+  .article-back:hover { color: var(--terra); }
+  .article-back::before { content: '←'; }
+
+  .article-tag {
+    display: inline-block;
+    background: var(--terra);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    margin-bottom: 24px;
+  }
+
+  .article-h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 820px;
+    margin-bottom: 28px;
+  }
+
+  .article-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--warm-mid);
+  }
+
+  .article-body {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 72px 32px 120px;
+  }
+
+  .article-body p {
+    margin-bottom: 28px;
+    font-size: 20px;
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  .article-body p:first-of-type::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 0.85;
+    float: left;
+    margin-right: 8px;
+    color: var(--terra);
+    margin-top: 8px;
+  }
+
+  .article-body h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 500;
+    font-style: italic;
+    margin: 56px 0 20px;
+    color: var(--ink);
+  }
+
+  .article-body blockquote {
+    border-left: 3px solid var(--terra);
+    padding: 4px 0 4px 28px;
+    margin: 40px 0;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--warm-mid);
+    line-height: 1.6;
+  }
+
+  .article-divider {
+    text-align: center;
+    margin: 48px 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--dust);
+    letter-spacing: 0.5em;
+  }
+
+  /* ---- WRITE PAGE ---- */
+  .write-page {
+    padding-top: 64px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .write-header {
+    padding: 40px 72px 32px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--paper-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .write-title-area { flex: 1; }
+
+  .write-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--terra);
+    margin-bottom: 6px;
+  }
+
+  .write-page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 500;
+  }
+
+  .write-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .write-area {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+  }
+
+  .write-sidebar {
+    background: var(--paper);
+    border-right: 1px solid var(--paper-dark);
+    padding: 36px 28px;
+  }
+
+  .sidebar-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-bottom: 14px;
+  }
+
+  .category-select {
+    width: 100%;
+    background: var(--cream);
+    border: 1px solid var(--paper-dark);
+    padding: 10px 14px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 16px;
+    color: var(--ink);
+    margin-bottom: 28px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238B7B6B' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+
+  .mood-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .mood-chip {
+    background: none;
+    border: 1px solid var(--paper-dark);
+    padding: 5px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mood-chip.active, .mood-chip:hover {
+    border-color: var(--terra);
+    color: var(--terra);
+    background: rgba(184, 92, 56, 0.06);
+  }
+
+  .word-count-display {
+    background: var(--cream);
+    border: 1px solid var(--paper-dark);
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .wc-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--terra);
+    line-height: 1;
+  }
+  .wc-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warm-mid);
+    margin-top: 4px;
+  }
+
+  .write-editor {
+    padding: 56px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .editor-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    font-weight: 700;
+    border: none;
+    outline: none;
+    background: none;
+    width: 100%;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 24px;
+    resize: none;
+  }
+  .editor-title::placeholder { color: var(--dust); font-style: italic; }
+
+  .editor-divider {
+    height: 1px;
+    background: var(--paper-dark);
+    margin-bottom: 32px;
+  }
+
+  .editor-body {
+    font-family: 'Crimson Pro', serif;
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 1.85;
+    border: none;
+    outline: none;
+    background: none;
+    width: 100%;
+    color: var(--ink);
+    resize: none;
+    min-height: 500px;
+  }
+  .editor-body::placeholder { color: var(--dust); font-style: italic; }
+
+  /* ---- ABOUT PAGE ---- */
+  .about-page {
+    padding-top: 64px;
+    min-height: 100vh;
+  }
+
+  .about-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: calc(60vh);
+  }
+
+  .about-left {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 80px 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-left::after {
+    content: '✦';
+    position: absolute;
+    bottom: -20px;
+    right: 40px;
+    font-size: 200px;
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+  }
+
+  .about-h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+  .about-h1 em { color: var(--terra); font-style: italic; }
+
+  .about-desc {
+    font-size: 18px;
+    color: rgba(247,242,233,0.7);
+    line-height: 1.75;
+    font-weight: 300;
+    max-width: 420px;
+  }
+
+  .about-right {
+    background: var(--paper);
+    padding: 80px 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--paper-dark);
+    border: 1px solid var(--paper-dark);
+    margin-top: 32px;
+  }
+
+  .topic-item {
+    background: var(--cream);
+    padding: 24px 20px;
+  }
+
+  .topic-icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .topic-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .topic-desc {
+    font-size: 14px;
+    color: var(--warm-mid);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 56px 72px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 3px solid var(--terra);
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .footer-logo span { color: var(--terra); }
+
+  .footer-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: rgba(247,242,233,0.4);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page.active .hero-left > * {
+    animation: fadeUp 0.6s ease both;
+  }
+  .page.active .hero-left > *:nth-child(1) { animation-delay: 0.05s; }
+  .page.active .hero-left > *:nth-child(2) { animation-delay: 0.15s; }
+  .page.active .hero-left > *:nth-child(3) { animation-delay: 0.25s; }
+  .page.active .hero-left > *:nth-child(4) { animation-delay: 0.35s; }
+
+  .post-card {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  /* SUCCESS TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 16px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-dot { width: 6px; height: 6px; background: var(--terra); border-radius: 50%; }
+
+  /* Responsive adjustments */
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { padding: 60px 32px; }
+    .posts-grid { grid-template-columns: 1fr; }
+    .posts-section { padding: 48px 24px; }
+    .categories-strip { padding: 0 24px; overflow-x: auto; }
+    .write-area { grid-template-columns: 1fr; }
+    .write-sidebar { display: none; }
+    .write-editor { padding: 32px 24px; }
+    .about-hero { grid-template-columns: 1fr; }
+    .article-hero { padding: 60px 32px 48px; }
+    .article-body { padding: 48px 24px 80px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+    .quote-banner { padding: 60px 32px; }
+  }
+
+  .hamburger { display: none; }
+  @media (max-width: 900px) {
+    .hamburger {
+      display: block;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+      color: var(--ink);
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a class="nav-logo" onclick="showPage('home')">The Inner <span>Pages</span></a>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')">Home</a></li>
+    <li><a onclick="filterCategory('all'); showPage('home'); scrollTo(0,600)">Read</a></li>
+    <li><a onclick="showPage('about')">About</a></li>
+    <li><a onclick="showPage('write')">Journal</a></li>
+  </ul>
+  <button class="nav-write-btn" onclick="showPage('write')">+ New Entry</button>
+</nav>
+
+<!-- ========================= HOME PAGE ========================= -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">A student's unfolding mind</div>
+      <h1 class="hero-title">
+        Writing through<br>the <em>beautiful</em><br>mess of life
+      </h1>
+      <p class="hero-sub">Honest reflections on psychology, spirituality, discipline, and the quiet lessons tucked inside ordinary moments.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="scrollTo({top: document.querySelector('.categories-strip').offsetTop, behavior:'smooth'})">Start Reading</button>
+        <button class="btn-ghost" onclick="showPage('write')">Write Today</button>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="featured-label">Featured Entry</div>
+      <div class="featured-tag">Life Lessons</div>
+      <div class="featured-title" onclick="openArticle('featured')">The Art of Sitting With Discomfort</div>
+      <p class="featured-excerpt">I used to run from every uncomfortable feeling — anxiety, boredom, grief. Then I learned that the thing I was avoiding was actually trying to teach me something.</p>
+      <div class="featured-meta">May 2026 &nbsp;·&nbsp; 5 min read</div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <div class="categories-strip">
+    <button class="cat-pill active" onclick="filterCategory('all', this)">All</button>
+    <button class="cat-pill" onclick="filterCategory('Life Lessons', this)">Life Lessons</button>
+    <button class="cat-pill" onclick="filterCategory('Journaling', this)">Journaling</button>
+    <button class="cat-pill" onclick="filterCategory('Psychology', this)">Psychology</button>
+    <button class="cat-pill" onclick="filterCategory('Spirituality', this)">Spirituality</button>
+    <button class="cat-pill" onclick="filterCategory('Discipline', this)">Discipline</button>
+    <button class="cat-pill" onclick="filterCategory('Short Stories', this)">Short Stories</button>
+  </div>
+
+  <!-- POSTS -->
+  <section class="posts-section">
+    <div class="section-header">
+      <h2 class="section-title" id="gridSectionTitle">Recent Entries</h2>
+      <button class="see-all" onclick="showPage('about')">About this blog →</button>
+    </div>
+    <div class="posts-grid" id="postsGrid">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- QUOTE BANNER -->
+  <div class="quote-banner">
+    <p class="quote-text">"The unexamined life is not worth living — and I'm still learning how to examine mine."</p>
+    <div class="quote-author">— A student, ongoing</div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">The Inner <span>Pages</span></div>
+    <div class="footer-note">Written by a student. Still learning. Always will be.</div>
+  </footer>
+</div>
+
+<!-- ========================= ARTICLE PAGE ========================= -->
+<div id="page-article" class="page">
+  <div class="article-page">
+    <div class="article-hero">
+      <button class="article-back" onclick="showPage('home')">Back to all entries</button>
+      <div class="article-tag" id="articleTag">Life Lessons</div>
+      <h1 class="article-h1" id="articleTitle">The Art of Sitting With Discomfort</h1>
+      <div class="article-meta-row">
+        <span id="articleDate">May 2026</span>
+        <span>·</span>
+        <span id="articleRead">5 min read</span>
+      </div>
+    </div>
+    <div class="article-body" id="articleBody">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+  <footer>
+    <div class="footer-logo">The Inner <span>Pages</span></div>
+    <div class="footer-note">Written by a student. Still learning. Always will be.</div>
+  </footer>
+</div>
+
+<!-- ========================= WRITE PAGE ========================= -->
+<div id="page-write" class="page">
+  <div class="write-page">
+    <div class="write-header">
+      <div class="write-title-area">
+        <div class="write-label">Today's Entry</div>
+        <div class="write-page-title">Write Freely</div>
+      </div>
+      <div class="write-actions">
+        <button class="btn-ghost" onclick="showPage('home')">← Back</button>
+        <button class="btn-primary" onclick="saveEntry()">Save Entry</button>
+      </div>
+    </div>
+    <div class="write-area">
+      <div class="write-sidebar">
+        <div class="sidebar-section-title">Category</div>
+        <select class="category-select" id="writeCategory">
+          <option>Life Lessons</option>
+          <option>Journaling</option>
+          <option>Psychology</option>
+          <option>Spirituality</option>
+          <option>Discipline</option>
+          <option>Short Stories</option>
+        </select>
+
+        <div class="sidebar-section-title">Today's Mood</div>
+        <div class="mood-options">
+          <button class="mood-chip" onclick="toggleMood(this)">Reflective</button>
+          <button class="mood-chip" onclick="toggleMood(this)">Hopeful</button>
+          <button class="mood-chip" onclick="toggleMood(this)">Uncertain</button>
+          <button class="mood-chip" onclick="toggleMood(this)">Peaceful</button>
+          <button class="mood-chip" onclick="toggleMood(this)">Restless</button>
+          <button class="mood-chip" onclick="toggleMood(this)">Grateful</button>
+          <button class="mood-chip" onclick="toggleMood(this)">Heavy</button>
+          <button class="mood-chip" onclick="toggleMood(this)">Curious</button>
+        </div>
+
+        <div class="sidebar-section-title">Word Count</div>
+        <div class="word-count-display">
+          <div class="wc-number" id="wordCount">0</div>
+          <div class="wc-label">words written</div>
+        </div>
+
+        <div class="sidebar-section-title">Writing Prompts</div>
+        <div style="font-size:15px; color: var(--warm-mid); font-style: italic; line-height: 1.6;" id="promptText">
+          "What is one small thing that surprised you today?"
+        </div>
+        <button onclick="newPrompt()" style="margin-top:12px; background:none; border: 1px solid var(--paper-dark); font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--warm-mid); padding:8px 14px; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--terra)';this.style.color='var(--terra)'" onmouseout="this.style.borderColor='var(--paper-dark)';this.style.color='var(--warm-mid)'">New Prompt ↺</button>
+      </div>
+      <div class="write-editor">
+        <textarea class="editor-title" id="editorTitle" placeholder="Give this entry a title..." rows="2"></textarea>
+        <div class="editor-divider"></div>
+        <textarea class="editor-body" id="editorBody" placeholder="Begin writing... let your thoughts breathe." oninput="updateWordCount(this)"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= ABOUT PAGE ========================= -->
+<div id="page-about" class="page">
+  <div class="about-page">
+    <div class="about-hero">
+      <div class="about-left">
+        <h1 class="about-h1">Still<br><em>learning</em><br>to see.</h1>
+        <p class="about-desc">This blog is my open notebook — a place where I process life through writing. No expert here, just a curious student trying to make sense of it all.</p>
+      </div>
+      <div class="about-right">
+        <div style="font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--terra); margin-bottom:16px;">What I write about</div>
+        <div class="topics-grid">
+          <div class="topic-item">
+            <span class="topic-icon">🌱</span>
+            <div class="topic-name">Life Lessons</div>
+            <div class="topic-desc">Mistakes made and wisdom earned, slowly.</div>
+          </div>
+          <div class="topic-item">
+            <span class="topic-icon">📖</span>
+            <div class="topic-name">Journaling</div>
+            <div class="topic-desc">Daily reflections and honest self-examination.</div>
+          </div>
+          <div class="topic-item">
+            <span class="topic-icon">🧠</span>
+            <div class="topic-name">Psychology</div>
+            <div class="topic-desc">Understanding the mind — mine and everyone else's.</div>
+          </div>
+          <div class="topic-item">
+            <span class="topic-icon">✨</span>
+            <div class="topic-name">Spirituality</div>
+            <div class="topic-desc">Searching for meaning in the quiet spaces.</div>
+          </div>
+          <div class="topic-item">
+            <span class="topic-icon">🔥</span>
+            <div class="topic-name">Discipline</div>
+            <div class="topic-desc">Building habits, breaking patterns, growing slowly.</div>
+          </div>
+          <div class="topic-item">
+            <span class="topic-icon">🌙</span>
+            <div class="topic-name">Short Stories</div>
+            <div class="topic-desc">Fiction as a way to tell true things slant.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="max-width:720px; margin:0 auto; padding:80px 32px;">
+      <div style="font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--terra); margin-bottom:24px;">A note from the writer</div>
+      <p style="font-family:'Crimson Pro',serif; font-size:22px; font-weight:300; line-height:1.8; color:var(--ink); margin-bottom:28px;">I started this blog because I needed somewhere to put my thoughts. Not to perform wisdom I don't have, but to genuinely wrestle with questions that don't have clean answers.</p>
+      <p style="font-family:'Crimson Pro',serif; font-size:20px; font-weight:300; line-height:1.8; color:var(--warm-mid);">I'm a student — of life, of books, of conversations, of failure. These pages are proof that I showed up and tried to understand something. If they help you feel less alone in your own questions, that's more than enough.</p>
+      <div style="margin-top:48px; padding-top:32px; border-top:1px solid var(--paper-dark);">
+        <button class="btn-primary" onclick="showPage('home')">Read the entries →</button>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-logo">The Inner <span>Pages</span></div>
+      <div class="footer-note">Written by a student. Still learning. Always will be.</div>
+    </footer>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toastMsg">Entry saved to your journal.</span>
+</div>
+
+<script>
+// ---- DATA ----
+const posts = [
+  {
+    id: 'featured',
+    tag: 'Life Lessons',
+    title: 'The Art of Sitting With Discomfort',
+    excerpt: 'I used to run from every uncomfortable feeling — anxiety, boredom, grief. Then I learned the thing I was avoiding was trying to teach me something.',
+    date: 'May 2026',
+    read: '5 min',
+    content: `
+      <p>I used to be an expert at escape. Whenever discomfort crept in — whether it was the ache of loneliness, the fog of uncertainty, or the hot embarrassment of a mistake — I would immediately reach for something to make it stop. My phone. A snack. An excuse to be productive. Anything but sitting with what I actually felt.</p>
+      <blockquote>"The obstacle is the path." I read that somewhere and didn't understand it for years.</blockquote>
+      <p>The turning point was a particularly bad week in my second year of school. Everything seemed to be going wrong at once, and I had run out of escape routes. So I just... sat with it. I let the discomfort be there without fighting it. And something strange happened.</p>
+      <h2>What stillness reveals</h2>
+      <p>The feeling didn't get worse. In fact, it started to tell me things. The anxiety was pointing at something I'd been avoiding. The grief was proof that I had loved something real. The restlessness was creative energy that hadn't found its direction yet.</p>
+      <p>This doesn't mean suffering is noble or that we should romanticize pain. It means that our emotions are information, and when we reflexively run from them, we lose access to what they're trying to show us.</p>
+      <div class="article-divider">✦ ✦ ✦</div>
+      <p>Learning to sit with discomfort is probably the most practical psychological skill I've developed as a student. It shows up in studying, in relationships, in creativity. The ability to stay present when things get hard — even for just a few minutes longer than before — changes everything.</p>
+      <p>I'm still learning. Some days I still run. But I'm getting better at noticing when I'm running, and that small awareness is already a kind of freedom.</p>
+    `
+  },
+  {
+    id: 'p2',
+    tag: 'Psychology',
+    title: 'Why We Seek Validation (And What To Do Instead)',
+    excerpt: 'The hunger for approval is human. But when it becomes the engine for our choices, something quietly breaks inside us.',
+    date: 'Apr 2026',
+    read: '6 min',
+    content: `
+      <p>There's a moment I keep returning to. A conversation where I said something I didn't fully believe — shaped it just slightly to match what I thought the other person wanted to hear. And in that moment, I got the approval I was looking for. They nodded. They smiled. And I felt hollow.</p>
+      <blockquote>Approval from others feels like sunshine. But it's borrowed light — it disappears when they turn away.</blockquote>
+      <p>Psychologists talk about the difference between intrinsic and extrinsic motivation. Intrinsic motivation comes from within — genuine interest, values, curiosity. Extrinsic motivation comes from outside — rewards, praise, approval. The research is consistent: the more we rely on extrinsic validation, the more fragile our sense of self becomes.</p>
+      <h2>The validation trap</h2>
+      <p>The trap works like this: we do something to feel approved of, we get approval, and we feel good — briefly. But the good feeling fades fast, because it was never rooted in who we actually are. So we seek more approval. The cycle deepens.</p>
+      <p>The antidote isn't to stop caring what people think entirely. That's its own kind of problem. The antidote is to develop what psychologists call a secure base — an inner knowing of your own values and worth that doesn't depend on external confirmation.</p>
+      <div class="article-divider">✦ ✦ ✦</div>
+      <p>I'm practicing asking myself a different question. Not "Will they like this?" but "Is this true? Is this mine?" It's uncomfortable. It means sometimes saying things people don't want to hear. But the conversations that follow feel real — and that realness is worth more than any nod of approval.</p>
+    `
+  },
+  {
+    id: 'p3',
+    tag: 'Discipline',
+    title: 'The 5-Minute Rule That Changed My Study Habits',
+    excerpt: 'I stopped trying to feel motivated. Instead, I made one small promise to myself every day. That was enough.',
+    date: 'Apr 2026',
+    read: '4 min',
+    content: `
+      <p>For a long time I believed that disciplined people felt like doing hard things. That they woke up eager to study, to exercise, to do the difficult work. I was waiting to feel that way before I started. I waited for a long time.</p>
+      <blockquote>Action comes before motivation. Not after.</blockquote>
+      <p>The 5-minute rule is simple: when I don't want to do something, I promise myself I'll only do it for five minutes. Just five minutes of reading, or five minutes of writing, or five minutes of reviewing notes. I can stop after that if I want.</p>
+      <h2>What happens at five minutes</h2>
+      <p>Almost always, I don't stop. Getting started is the hardest part — the brain resists beginning, but once momentum builds, continuing feels natural. The five-minute promise isn't a trick. It's an honest acknowledgment that starting is its own skill, separate from sustaining.</p>
+      <p>More importantly, this practice taught me something about discipline itself. It's not about feeling ready. It's about building a relationship with doing hard things — slowly, imperfectly, one small promise kept at a time.</p>
+      <div class="article-divider">✦ ✦ ✦</div>
+      <p>I still have days when I don't start at all. But I have far fewer of them than before. And when I do show up, even for five minutes, I've learned that showing up is the discipline. Everything else follows.</p>
+    `
+  },
+  {
+    id: 'p4',
+    tag: 'Spirituality',
+    title: 'On Silence, Stillness & the God I'm Not Sure About',
+    excerpt: 'I'm not religious in any traditional sense. But something happens in the quiet that feels like more than just quiet.',
+    date: 'Mar 2026',
+    read: '7 min',
+    content: `
+      <p>I grew up between two worlds — one that spoke freely about God, and one that dismissed the idea as primitive. I never fully belonged to either. For years I felt spiritually homeless: too skeptical for faith, too restless for pure materialism.</p>
+      <blockquote>Maybe the question isn't whether God exists, but what happens to us when we act as if something is sacred.</blockquote>
+      <p>What I've found, slowly, through journaling and long walks and sitting quietly with nothing to distract me, is that there is something that happens in stillness. A quality of attention that feels different from ordinary thinking. Some people call it prayer. Some call it presence. Some call it nothing at all.</p>
+      <h2>The practice without the theology</h2>
+      <p>I've started treating silence as a practice rather than an answer. Fifteen minutes in the morning where I just... don't fill the space. No music. No scrolling. No productivity. Just awareness of being here.</p>
+      <p>I don't have a theology for this. I'm not sure I need one. What I have is a felt sense that some things matter more than other things — that beauty is real, that kindness is real, that there is a difference between living in alignment with something and not. What to call that, I'm still figuring out.</p>
+      <div class="article-divider">✦ ✦ ✦</div>
+      <p>Maybe that's enough for now. To be a student of the silence. To take seriously the possibility that not everything important can be measured. To stay curious about what it means to be alive without demanding a final answer.</p>
+    `
+  },
+  {
+    id: 'p5',
+    tag: 'Short Stories',
+    title: 'The Last Bench in the Library',
+    excerpt: 'A short story about two strangers, one book, and the conversation that almost didn\'t happen.',
+    date: 'Mar 2026',
+    read: '8 min',
+    content: `
+      <p>The library closed at nine, and Mara always arrived at eight forty-five. Not to read. Just to be somewhere with the books.</p>
+      <p>She had a ritual: the same bench in the corner, the same cup of cold coffee she never finished, the same book she opened to the same page and never advanced past. It wasn't reading. It was something else — the feeling of being in the presence of accumulated thought without the pressure to produce any.</p>
+      <blockquote>He sat down without asking, which she would normally resent. She didn't resent it.</blockquote>
+      <p>The boy who sat down was carrying a copy of Rilke's Letters to a Young Poet, which Mara had read four times and considered embarrassingly foundational to her personality. She noticed the dog-eared pages, the pencil marks in the margins, the way he held it like something that had been useful.</p>
+      <h2>The conversation</h2>
+      <p>"You're not reading either," he said. Not a question.</p>
+      <p>She looked up. "No." A pause. "You?"</p>
+      <p>"I finished it twenty minutes ago. I'm just sitting with it." He gestured vaguely, as if she would understand what 'sitting with it' meant. She did.</p>
+      <p>They talked for the remaining twelve minutes before the lights flickered — the library's gentle eviction notice. They talked about Rilke, and about patience, and about what it means to be someone who is still becoming. They did not exchange numbers. They did not need to.</p>
+      <div class="article-divider">✦ ✦ ✦</div>
+      <p>Walking home, Mara thought about how certain conversations feel complete the moment they end. Like they were never meant to continue — only to happen. She turned the collar of her jacket up against the night air and felt, for no clear reason, that things were going to be alright.</p>
+    `
+  },
+  {
+    id: 'p6',
+    tag: 'Journaling',
+    title: 'Three Questions I Ask Myself Every Evening',
+    excerpt: 'A simple journaling practice that helped me stop sleepwalking through my own life.',
+    date: 'Feb 2026',
+    read: '4 min',
+    content: `
+      <p>I used to end my days by collapsing in front of a screen until I fell asleep, feeling vaguely behind on everything and not sure why. The days were happening to me rather than being lived by me.</p>
+      <p>The shift started with a simple practice: three questions in a notebook before bed. Not a lengthy self-analysis. Just three honest questions, answered briefly and without performance.</p>
+      <blockquote>Writing is the closest thing to thinking clearly. The page doesn't let you lie to yourself for long.</blockquote>
+      <h2>The three questions</h2>
+      <p>The first: What actually happened today? Not what I wished had happened or what I planned — what actually occurred. This small act of factual attention is surprisingly difficult. We are prone to narrative-making, to turning events into stories that serve us. The question insists on honesty.</p>
+      <p>The second: What did I feel, and did I let myself feel it? This one is humbling. Most days, the answer is that I half-felt things — acknowledged an emotion briefly before moving on. The question asks me to go back and actually register what the day contained.</p>
+      <p>The third: What do I want tomorrow to hold? Not a to-do list. A direction. A quality. A single intention that orients the day before it starts.</p>
+      <div class="article-divider">✦ ✦ ✦</div>
+      <p>Three questions, five to ten minutes. It sounds small. It has made my days feel more like mine. That's the whole story.</p>
+    `
+  }
+];
+
+const prompts = [
+  '"What is one small thing that surprised you today?"',
+  '"Write about a belief you used to hold that you no longer do."',
+  '"Describe a moment this week when you felt truly present."',
+  '"What lesson is this season of your life trying to teach you?"',
+  '"Write to your past self from six months ago."',
+  '"What are you avoiding, and what might be waiting on the other side?"',
+  '"Describe something ordinary as if it were sacred."',
+  '"What does discipline feel like in your body, right now?"',
+  '"Who is someone who changed how you see the world, and how?"',
+  '"What would you write if no one would ever read it?"'
+];
+
+let currentCategory = 'all';
+
+// ---- RENDER POSTS ----
+function renderPosts(category) {
+  const grid = document.getElementById('postsGrid');
+  const filtered = category === 'all' ? posts : posts.filter(p => p.tag === category);
+  const title = document.getElementById('gridSectionTitle');
+  title.textContent = category === 'all' ? 'Recent Entries' : category;
+
+  grid.innerHTML = filtered.map((post, i) => `
+    <div class="post-card" onclick="openArticle('${post.id}')" style="animation-delay:${i * 0.07}s">
+      <div class="post-card-number">${String(i + 1).padStart(2, '0')}</div>
+      <div class="post-card-tag">${post.tag}</div>
+      <div class="post-card-title">${post.title}</div>
+      <p class="post-card-excerpt">${post.excerpt}</p>
+      <div class="post-card-meta">
+        <span>${post.date}</span>
+        <span>${post.read} read</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCategory(cat, el) {
+  currentCategory = cat;
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderPosts(cat);
+}
+
+// ---- PAGE NAVIGATION ----
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function openArticle(postId) {
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+  document.getElementById('articleTag').textContent = post.tag;
+  document.getElementById('articleTitle').textContent = post.title;
+  document.getElementById('articleDate').textContent = post.date;
+  document.getElementById('articleRead').textContent = post.read + ' read';
+  document.getElementById('articleBody').innerHTML = post.content;
+  showPage('article');
+}
+
+// ---- WRITE ----
+function updateWordCount(el) {
+  const words = el.value.trim() ? el.value.trim().split(/\s+/).length : 0;
+  document.getElementById('wordCount').textContent = words;
+}
+
+function toggleMood(el) {
+  el.classList.toggle('active');
+}
+
+function newPrompt() {
+  const p = prompts[Math.floor(Math.random() * prompts.length)];
+  document.getElementById('promptText').textContent = p;
+}
+
+function saveEntry() {
+  const title = document.getElementById('editorTitle').value.trim();
+  const body = document.getElementById('editorBody').value.trim();
+  if (!title && !body) {
+    showToast('Nothing to save yet — start writing!');
+    return;
+  }
+  showToast('Entry saved to your journal ✓');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ---- NAV SCROLL ----
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ---- INIT ----
+renderPosts('all');
+</script>
+</body>
+</html>
